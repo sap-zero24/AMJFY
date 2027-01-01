@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.res.Configuration
+import android.view.ContextThemeWrapper
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -116,6 +117,8 @@ class MainActivity : ComponentActivity() {
         val config = Configuration(base.resources.configuration)
         config.setLocale(locale)
         config.setLayoutDirection(locale)
-        return base.createConfigurationContext(config)
+        return ContextThemeWrapper(base, 0).apply {
+            applyOverrideConfiguration(config)
+        }
     }
 }
