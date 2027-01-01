@@ -42,7 +42,7 @@ jobs:
           test -f "$archive" || { echo "::error::Project ZIP not found: $archive"; exit 1; }
           mkdir -p "$RUNNER_TEMP/amj-source"
           unzip -q "$archive" -d "$RUNNER_TEMP/amj-source"
-          settings="$(find "$RUNNER_TEMP/amj-source" -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
+          settings="$(find "$RUNNER_TEMP/amj-source" -type f -name settings.gradle.kts -print -quit)"
           if [ -z "$settings" ]; then
             echo "::error::No Gradle settings file found in the ZIP."
             find "$RUNNER_TEMP/amj-source" -maxdepth 4 -type f | head -100
