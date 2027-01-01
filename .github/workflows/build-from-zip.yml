@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'AMJ-diagnostic-source.zip'
+      - 'patches/MainActivity.kt'
       - '.github/workflows/build-from-zip.yml'
   workflow_dispatch:
 
@@ -51,6 +52,15 @@ jobs:
           project_dir="$(dirname "$settings")"
           echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
           echo "Project directory: $project_dir"
+
+      - name: Apply copyable crash report screen
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$PROJECT_DIR/app/src/main/java/com/amj/music/MainActivity.kt"
+          test -f "patches/MainActivity.kt" || { echo '::error::Crash report patch is missing'; exit 1; }
+          test -f "$target" || { echo "::error::MainActivity not found: $target"; exit 1; }
+          cp patches/MainActivity.kt "$target"
 
       - name: Build debug APK
         shell: bash
