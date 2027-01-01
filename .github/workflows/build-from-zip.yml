@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'AMJ-stage1-with-Dunkin-font.zip'
+      - 'AMJ-diagnostic-source.zip'
       - '.github/workflows/build-from-zip.yml'
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="AMJ-stage1-with-Dunkin-font.zip"
+          archive="AMJ-diagnostic-source.zip"
           test -f "$archive" || { echo "::error::Project ZIP not found: $archive"; exit 1; }
           mkdir -p "$RUNNER_TEMP/amj-source"
           unzip -q "$archive" -d "$RUNNER_TEMP/amj-source"
