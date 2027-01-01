@@ -29,6 +29,11 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract Android project
         shell: bash
         run: |
@@ -37,15 +42,14 @@ jobs:
           test -f "$archive" || { echo "::error::Project ZIP not found: $archive"; exit 1; }
           mkdir -p "$RUNNER_TEMP/amj-source"
           unzip -q "$archive" -d "$RUNNER_TEMP/amj-source"
-          wrapper="$(find "$RUNNER_TEMP/amj-source" -type f -name gradlew -print -quit)"
-          if [ -z "$wrapper" ]; then
-            echo "::error::No gradlew found in the ZIP. Confirm the archive contains the Android Studio project and Gradle wrapper."
-            find "$RUNNER_TEMP/amj-source" -maxdepth 3 -type f | head -80
+          settings="$(find "$RUNNER_TEMP/amj-source" -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
+          if [ -z "$settings" ]; then
+            echo "::error::No Gradle settings file found in the ZIP."
+            find "$RUNNER_TEMP/amj-source" -maxdepth 4 -type f | head -100
             exit 1
           fi
-          project_dir="$(dirname "$wrapper")"
+          project_dir="$(dirname "$settings")"
           echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
-          chmod +x "$wrapper"
           echo "Project directory: $project_dir"
 
       - name: Build debug APK
@@ -53,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          ./gradlew --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
